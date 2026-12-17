@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1018" />
+    <title>RiverLab · 德州扑克 GTO 训练室</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%83%90%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">♠</div>
+          <div>
+            <div class="brand-name">RiverLab</div>
+            <div class="brand-sub">GTO TRAINING STUDIO</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">◈</span><span>训练总览</span>
+          </button>
+          <button class="nav-item" data-view="preflop">
+            <span class="nav-icon">♠</span><span>翻前训练</span>
+          </button>
+          <button class="nav-item" data-view="postflop">
+            <span class="nav-icon">♣</span><span>翻后求解</span>
+          </button>
+          <button class="nav-item" data-view="ranges">
+            <span class="nav-icon">▦</span><span>范围库</span>
+          </button>
+          <button class="nav-item" data-view="stats">
+            <span class="nav-icon">↗</span><span>数据与错题</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-title">今日建议</div>
+          <p id="sidebar-tip">先打 20 手翻前，再用一个翻后牌面检验你的持续下注频率。</p>
+        </div>
+
+        <div class="sidebar-foot">
+          <div class="dot"></div>
+          <span>离线可用 · 100BB 现金局</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">TEXAS HOLD'EM · GTO LAB</div>
+            <h1 id="page-title">训练总览</h1>
+          </div>
+          <div class="topbar-actions">
+            <div class="pill" id="top-accuracy-pill">正确率 0%</div>
+            <div class="pill ghost" id="top-streak-pill">连胜 0</div>
+          </div>
+        </header>
+
+        <section id="view-dashboard" class="view active">
+          <div class="hero-grid">
+            <div class="hero-card">
+              <div class="hero-kicker">TRAIN LIKE A SOLVER</div>
+              <h2>把每一次决策，<br />练成肌肉记忆。</h2>
+              <p>从翻前范围到翻牌后的频率对抗，用可解释的近似 GTO 引擎反复训练你的范围思维。</p>
+              <div class="hero-actions">
+                <button class="btn primary" data-action="start-preflop">开始翻前训练</button>
+                <button class="btn secondary" data-action="start-postflop">进入翻后求解</button>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-card">
+                <div class="stat-label">总训练手数</div>
+                <div class="stat-value" id="dash-total">0</div>
+                <div class="stat-foot" id="dash-total-foot">等待第一手</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">翻前正确率</div>
+                <div class="stat-value" id="dash-pre-acc">0%</div>
+                <div class="progress"><span id="dash-pre-bar" style="width: 0%"></span></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">翻后正确率</div>
+                <div class="stat-value" id="dash-post-acc">0%</div>
+                <div class="progress"><span id="dash-post-bar" style="width: 0%"></span></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">最佳连胜</div>
+                <div class="stat-value" id="dash-best-streak">0</div>
+                <div class="stat-foot">保持专注，连续做对</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">CHOOSE A DRILL</div>
+              <h3>训练模式</h3>
+            </div>
+          </div>
+          <div class="mode-grid">
+            <button class="mode-card" data-view="preflop">
+              <div class="mode-icon red">♠</div>
+              <div class="mode-title">翻前训练</div>
+              <p>6 人桌 100BB，开池、面对开池、面对 3-bet 三种场景，随机发牌并即时评分。</p>
+              <span class="mode-link">进入训练 →</span>
+            </button>
+            <button class="mode-card" data-view="postflop">
+              <div class="mode-icon teal">♣</div>
+              <div class="mode-title">翻后求解</div>
+              <p>输入翻牌面、底池、筹码与双方范围，运行近似 GTO 求解，查看动作频率与 EV。</p>
+              <span class="mode-link">打开求解器 →</span>
+            </button>
+            <button class="mode-card" data-view="ranges">
+              <div class="mode-icon gold">▦</div>
+              <div class="mode-title">范围库</div>
+              <p>查看各位置开池范围和面对开池策略，支持 13×13 矩阵与动作筛选。</p>
+              <span class="mode-link">浏览范围 →</span>
+            </button>
+          </div>
+
+          <div class="dashboard-bottom">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>最近训练</h3>
+                <button class="text-btn" data-view="stats">查看全部</button>
+              </div>
+              <div id="recent-list" class="recent-list"></div>
+            </div>
+            <div class="panel tip-panel">
+              <div class="panel-head">
+                <h3>GTO 心法</h3>
+              </div>
+              <div class="tip-list">
+                <div class="tip-row"><span class="tip-num">01</span><div><b>范围先于手牌</b><p>别问“这手牌能不能打”，先问“我的整个范围在这个节点应该怎么分配频率”。</p></div></div>
+                <div class="tip-row"><span class="tip-num">02</span><div><b>注意阻挡牌</b><p>你手里的牌会改变对手范围：A♠ 和 K♠ 在 A 高同花面能显著影响对手的坚果组合数。</p></div></div>
+                <div class="tip-row"><span class="tip-num">03</span><div><b>混合不是随机</b><p>GTO 的混合频率来自范围平衡；训练时先理解为什么，再追求记忆。</p></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-preflop" class="view">
+          <div class="workspace-grid">
+            <div class="workspace-main">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="eyebrow">PREFLOP TRAINER</div>
+                    <h3 id="preflop-spot-title">BTN 率先开池</h3>
+                  </div>
+                  <div class="spot-controls">
+                    <label class="field-inline"><span>场景</span><select id="preflop-spot-select"></select></label>
+                    <button class="btn small" id="preflop-random-spot">随机场景</button>
+                  </div>
+                </div>
+                <p class="spot-desc" id="preflop-spot-desc"></p>
+
+                <div class="table-felt preflop-table">
+                  <div class="seat seat-utg" data-pos="UTG"><span class="seat-pos">UTG</span><span class="seat-stack">100BB</span></div>
+                  <div class="seat seat-hj" data-pos="HJ"><span class="seat-pos">HJ</span><span class="seat-stack">100BB</span></div>
+                  <div class="seat seat-co" data-pos="CO"><span class="seat-pos">CO</span><span class="seat-stack">100BB</span></div>
+                  <div class="seat seat-btn" data-pos="BTN"><span class="seat-pos">BTN</span><span class="seat-stack">100BB</span></div>
+                  <div class="seat seat-sb" data-pos="SB"><span class="seat-pos">SB</span><span class="seat-stack">100BB</span></div>
+                  <div class="seat seat-bb" data-pos="BB"><span class="seat-pos">BB</span><span class="seat-stack">100BB</span></div>
+                  <div class="pot-display"><span>底池</span><b>1.5BB</b></div>
+                </div>
+
+                <div class="hand-zone">
+                  <div class="hand-label">你的手牌</div>
+                  <div class="hero-cards" id="preflop-hero-cards"></div>
+                  <div class="hand-key" id="preflop-hand-key">A♠ K♠ · AKs</div>
+                </div>
+
+                <div class="action-row" id="preflop-actions"></div>
+
+                <div class="feedback hidden" id="preflop-feedback"></div>
+                <div class="next-row">
+                  <button class="btn primary" id="preflop-next">下一手 →</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="workspace-side">
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>本局策略分布</h3>
+                </div>
+                <div id="preflop-range-bars" class="strategy-bars"></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>本手牌推荐</h3>
+                </div>
+                <div id="preflop-strategy-list" class="strategy-list"></div>
+                <div class="divider"></div>
+                <p class="fine-print">策略基于 100BB 现金局的简化范围表。混合频率用于训练范围感，不代表唯一解。</p>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>训练进度</h3>
+                </div>
+                <div class="mini-stats" id="preflop-mini-stats"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-postflop" class="view">
+          <div class="workspace-grid">
+            <div class="workspace-main">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="eyebrow">POSTFLOP SOLVER</div>
+                    <h3 id="postflop-title">BTN vs BB · A72 彩虹面</h3>
+                  </div>
+                  <div class="spot-controls">
+                    <label class="field-inline"><span>预设</span><select id="postflop-preset"></select></label>
+                    <button class="btn small" id="postflop-run">运行求解</button>
+                  </div>
+                </div>
+
+                <div class="board-row">
+                  <div class="board-cards" id="postflop-board"></div>
+                  <div class="board-meta" id="postflop-board-meta"></div>
+                </div>
+
+                <div class="solver-metrics">
+                  <div class="metric-card"><span>HERO 范围权益</span><b id="postflop-hero-equity">—</b></div>
+                  <div class="metric-card"><span>VILLAIN 范围权益</span><b id="postflop-villain-equity">—</b></div>
+                  <div class="metric-card"><span>HERO EV</span><b id="postflop-hero-ev">—</b></div>
+                  <div class="metric-card"><span>可利用率</span><b id="postflop-exploit">—</b></div>
+                </div>
+
+                <div class="action-section">
+                  <div class="action-section-title">HERO 行动（整体范围）</div>
+                  <div class="action-row" id="postflop-actions"></div>
+                </div>
+
+                <div class="feedback hidden" id="postflop-feedback"></div>
+
+                <div class="section-head compact">
+                  <div>
+                    <div class="eyebrow">EXPLANATION</div>
+                    <h3>策略解读</h3>
+                  </div>
+                </div>
+                <p class="spot-desc" id="postflop-explanation"></p>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>手牌策略</h3>
+                  <div class="spot-controls">
+                    <label class="field-inline"><span>选择手牌</span><select id="postflop-hand-select"></select></label>
+                  </div>
+                </div>
+                <div id="postflop-hand-strategy" class="strategy-list"></div>
+                <div class="divider"></div>
+                <div class="param-list" id="postflop-hand-params"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="eyebrow">SPOT TRAINING</div>
+                    <h3>随机翻后训练</h3>
+                  </div>
+                </div>
+                <p class="fine-print">随机发一手牌，根据求解器的混合策略选择动作并即时评分。</p>
+                <div class="hero-cards small" id="postflop-hero-cards"></div>
+                <div class="hand-key" id="postflop-hand-key"></div>
+                <div class="action-row compact-actions" id="postflop-train-actions"></div>
+                <div class="feedback hidden" id="postflop-train-feedback"></div>
+                <button class="btn small" id="postflop-new-hand">换一手牌</button>
+              </div>
+            </div>
+
+            <aside class="workspace-side">
+              <div class="panel">
+                <div class="panel-head"><h3>场景参数</h3></div>
+                <div class="param-list" id="postflop-params"></div>
+                <div class="divider"></div>
+                <div class="param-list" id="postflop-ranges-summary"></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>训练进度</h3></div>
+                <div class="mini-stats" id="postflop-mini-stats"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-ranges" class="view">
+          <div class="workspace-grid">
+            <div class="workspace-main">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="eyebrow">RANGE LIBRARY</div>
+                    <h3 id="ranges-title">BTN 开池范围</h3>
+                  </div>
+                  <div class="spot-controls">
+                    <label class="field-inline"><span>场景</span><select id="ranges-spot-select"></select></label>
+                    <label class="field-inline"><span>显示</span><select id="ranges-action-select"></select></label>
+                  </div>
+                </div>
+                <div class="range-legend" id="ranges-legend"></div>
+                <div class="range-grid" id="ranges-grid"></div>
+              </div>
+            </div>
+            <aside class="workspace-side">
+              <div class="panel">
+                <div class="panel-head"><h3>范围摘要</h3></div>
+                <div id="ranges-summary" class="strategy-bars"></div>
+                <div class="divider"></div>
+                <p class="fine-print" id="ranges-note"></p>
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>读图提示</h3></div>
+                <ul class="tips-list">
+                  <li>对角线是口袋对子，右上三角为同花，左下三角为非同花。</li>
+                  <li>每个格子右上角的小数字代表该手牌组合数。</li>
+                  <li>颜色越深，动作在该手牌中的频率越高。</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-stats" class="view">
+          <div class="stats-grid">
+            <div class="panel stat-panel">
+              <div class="eyebrow">OVERALL</div>
+              <h3>训练总览</h3>
+              <div class="big-number" id="stats-total">0</div>
+              <div class="stat-foot">已完成训练手数</div>
+              <div class="divider"></div>
+              <div class="stat-row"><span>最佳连胜</span><b id="stats-best-streak">0</b></div>
+              <div class="stat-row"><span>翻前正确率</span><b id="stats-pre-acc">0%</b></div>
+              <div class="stat-row"><span>翻后正确率</span><b id="stats-post-acc">0%</b></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>分模式表现</h3></div>
+              <div id="stats-mode-cards" class="mode-stat-list"></div>
+            </div>
+            <div class="panel wide-panel">
+              <div class="panel-head"><h3>错题本</h3><button class="text-btn" id="stats-clear">清空记录</button></div>
+              <div id="stats-mistakes" class="mistake-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

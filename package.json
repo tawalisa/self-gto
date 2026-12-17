@@ -1,0 +1,16 @@
+{
+  "name": "gto-poker-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "德州扑克 GTO 翻前训练、翻后求解与策略学习工具",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "node tests/interaction.mjs",
+    "shots": "node tests/shots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}
